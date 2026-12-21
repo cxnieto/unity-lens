@@ -1,0 +1,17 @@
+[
+  {"query": "InvalidOperationException reading keyboard with the new input system", "expect": "UL001"},
+  {"query": "how do I replace Input.GetAxis after switching to Input System package", "expect": "UL001"},
+  {"query": "cache Rigidbody reference instead of looking it up each frame", "expect": "UL002"},
+  {"query": "GetComponentInChildren every frame is slow", "expect": "UL002"},
+  {"query": "FindObjectOfType in Update gets slower as the scene grows", "expect": "UL003"},
+  {"query": "assign the target in the inspector instead of searching the scene", "expect": "UL003"},
+  {"query": "garbage collector spikes from LINQ and new lists", "expect": "UL004"},
+  {"query": "update the score label text without creating strings every frame", "expect": "UL004"},
+  {"query": "CompareTag string allocation", "expect": "UL005"},
+  {"query": "other.tag == Player in OnTriggerEnter", "expect": "UL005"},
+  {"query": "renaming a method breaks BroadcastMessage", "expect": "UL006"},
+  {"query": "use an interface for damage instead of calling methods by name", "expect": "UL006"},
+  {"query": "is an empty Start method from the script template a problem", "expect": "UL007"},
+  {"query": "strip debug logging from release builds", "expect": "UL008"},
+  {"query": "player log file full of messages in the shipped game", "expect": "UL008"}
+]
