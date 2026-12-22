@@ -134,6 +134,15 @@ I ran the analyzer on two of my own Unity 6 games, [Moonfletch](https://github.c
 
 All seven false positives had the same cause. Methods like `Fire()` or `Shoot()` are called from `Update`, but only inside `if (action.WasPressedThisFrame())` or a state check, so they run once and not every frame. That case is now part of the fixture and the unit tests. The two remaining findings are real: a `GetComponent<Image>()` inside a loop in a menu's `Update`, and a `GetComponentInParent<Health>()` that runs on every `OnTriggerStay2D` step.
 
+Later I ran it on twelve of my Unity 6 games (316 scripts) and reviewed every finding again:
+
+| Version | Findings | Correct | False positives |
+|---|---|---|---|
+| Before | 19 | 14 | 5 |
+| Current: knows lookups cached on first use, and conditions inside loops without braces | 16 | 14 | 2 |
+
+The two false positives left are lookups inside an `if` in `Update` that only runs when an event happens. Static matching can't tell that from a condition that holds most frames, so they stay reported.
+
 Earlier, the fixture eval had already caught a bug in the first version: verbatim interpolated strings (`$@"..."`) were not detected as allocations.
 
 ## Limitations
