@@ -6,6 +6,7 @@ public class HardCases : MonoBehaviour
 {
     Rigidbody body;
     int frame;
+    Collider shape;
 
     void FixedUpdate() => body = GetComponent<Rigidbody>(); // expect: UL002
 
@@ -19,6 +20,7 @@ public class HardCases : MonoBehaviour
 
     void ApplyDrag()
     {
+        if (!shape) shape = GetComponent<Collider>();
         GetComponent<Rigidbody>().linearDamping = 0.5f; // expect: UL002
     }
 
@@ -40,5 +42,16 @@ public class HardCases : MonoBehaviour
     {
         GUILayout.Label("Frame " + frame); // expect: UL004
         BroadcastMessage("Refresh"); // expect: UL006
+    }
+
+    void Update()
+    {
+        for (int i = 0; i < 9; i++)
+            if (Keyboard.current[Key.Digit1 + i].wasPressedThisFrame) OpenSlot(i);
+    }
+
+    void OpenSlot(int i)
+    {
+        var rows = new List<int>(i);
     }
 }

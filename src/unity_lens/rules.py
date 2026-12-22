@@ -102,7 +102,20 @@ def always_runs(clean: str, start: int, pos: int) -> bool:
         return False
     stmt_start = max(clean.rfind(ch, start, pos) for ch in ";{}") + 1
     stmt = clean[max(stmt_start, start) : pos].strip()
-    return not (re.match(r"(if|else|case|default|switch)\b", stmt) or re.search(r"\?|&&|\|\||=>", stmt))
+    return not (re.search(r"\b(if|else|case|default|switch)\b", stmt) or re.search(r"\?|&&|\|\||=>", stmt))
+
+
+_NULL_GUARD = re.compile(r"\bif\s*\(\s*(?:!\s*(\w+)|(\w+)\s*(?:==|is)\s*null)\s*\)\s*\{?[^{}]*$")
+
+
+def _cached_once(clean: str, start: int, pos: int) -> bool:
+    """True for a lookup that only runs while its field is still empty: `if (!body) body = ...` or `body ??= ...`."""
+    before = clean[start:pos]
+    target = re.search(r"(\w+)\s*(\?\?)?=\s*[\w.]*$", before)
+    if not target:
+        return False
+    guard = _NULL_GUARD.search(before)
+    return bool(target.group(2)) or bool(guard) and target.group(1) in guard.groups()
 
 
 RULES: dict[str, Rule] = {}
@@ -122,6 +135,13 @@ def _in_bodies(ctx: Context, methods: list[Method], pattern: re.Pattern) -> Iter
     for m in methods:
         for hit in pattern.finditer(ctx.clean, m.body_start, m.body_end):
             yield hit.start(), m.name
+
+
+def _lookups(ctx: Context, pattern: re.Pattern) -> Iterator[tuple[int, str]]:
+    for m in ctx.per_frame:
+        for hit in pattern.finditer(ctx.clean, m.body_start, m.body_end):
+            if not _cached_once(ctx.clean, m.body_start, hit.start()):
+                yield hit.start(), m.name
 
 
 LEGACY_INPUT = re.compile(
@@ -156,7 +176,7 @@ GET_COMPONENT = re.compile(r"\bGetComponents?(?:InChildren|InParent)?\s*(?:<|\()
     "Cache the component in a field during Awake or Start.",
 )
 def _get_component(ctx: Context):
-    yield from _in_bodies(ctx, ctx.per_frame, GET_COMPONENT)
+    yield from _lookups(ctx, GET_COMPONENT)
 
 
 FIND = re.compile(
@@ -173,7 +193,7 @@ FIND = re.compile(
     "Look the object up once and keep the reference, or assign it in the Inspector.",
 )
 def _find(ctx: Context):
-    yield from _in_bodies(ctx, ctx.per_frame, FIND)
+    yield from _lookups(ctx, FIND)
 
 
 ALLOC = re.compile(r"\bnew\s+(?:List|Dictionary|HashSet|Queue|Stack|LinkedList)\s*<|\bnew\s+[A-Za-z_][\w.]*\s*\[|\$@?\"|@\$\"")

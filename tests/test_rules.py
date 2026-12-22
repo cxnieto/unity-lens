@@ -81,3 +81,29 @@ def test_helper_behind_condition_is_not_per_frame():
         "void Tick() { a = GetComponent<A>(); }"
     )
     assert rules_at(src) == [("UL002", 11)]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "if (!body) body = GetComponent<Rigidbody>();",
+        "if (body == null) { body = GetComponent<Rigidbody>(); mass = body.mass; }",
+        "body ??= gameObject.GetComponent<Rigidbody>();",
+        "if (!cam) cam = GameObject.Find(name);",
+    ],
+)
+def test_lookup_cached_on_first_use_is_ok(line):
+    assert rules_at("void Update() { " + line + " }") == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["if (!ready) body = GetComponent<Rigidbody>();", "if (!body) Reset(); other = GetComponent<Rigidbody>();", "if (body) body = GetComponent<Rigidbody>();"],
+)
+def test_guard_on_something_else_still_counts(line):
+    assert rules_at("void Update() { " + line + " }") == [("UL002", 1)]
+
+
+def test_helper_behind_condition_in_a_braceless_loop_is_not_per_frame():
+    src = "void Update() { for (int i = 0; i < 9; i++) if (keys[i].wasPressedThisFrame) Open(i); }\nvoid Open(int i) { var l = new int[4]; }"
+    assert rules_at(src) == []

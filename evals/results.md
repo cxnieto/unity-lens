@@ -2,7 +2,7 @@
 
 ## Static rules
 
-Fixture: 5 scripts, 20 labeled issues. Analysis time: 2.2 ms.
+Fixture: 5 scripts, 20 labeled issues. Analysis time: 4.4 ms.
 
 | Rule | TP | FP | FN | Precision | Recall |
 |---|---|---|---|---|---|
@@ -17,8 +17,8 @@ Fixture: 5 scripts, 20 labeled issues. Analysis time: 2.2 ms.
 | **Total** | **18** | **0** | **2** | **1.00** | **0.90** |
 
 Missed (false negatives):
-- Assets/Scripts/HardCases.cs:29 UL004
-- Assets/Scripts/HardCases.cs:41 UL004
+- Assets/Scripts/HardCases.cs:31 UL004
+- Assets/Scripts/HardCases.cs:43 UL004
 
 Unexpected (false positives):
 - none
