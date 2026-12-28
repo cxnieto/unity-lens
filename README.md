@@ -49,7 +49,13 @@ Comments and string literals are blanked out before matching, so commented-out c
 
 ## Install
 
-Requires Python 3.11+.
+With [uv](https://docs.astral.sh/uv/), one line and no folder to keep:
+
+```powershell
+uv tool install git+https://github.com/cxnieto/unity-lens
+```
+
+To change it, clone it. It requires Python 3.11+:
 
 ```powershell
 git clone https://github.com/cxnieto/unity-lens
@@ -67,7 +73,7 @@ claude mcp add --env UNITY_LENS_PROJECT=C:\Path\To\MyGame --transport stdio unit
 
 ### Claude Desktop
 
-Add this to `claude_desktop_config.json`, using the full path to the `unity-lens-mcp` executable inside the virtual environment:
+Add this to `claude_desktop_config.json`, using the full path to the `unity-lens-mcp` executable. `uv tool dir --bin` says where it is; in a clone it is inside the virtual environment:
 
 ```json
 {
