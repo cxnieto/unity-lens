@@ -48,7 +48,7 @@ def test_explain_sends_grounded_prompt():
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):
             seen.update(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-            body = json.dumps({"message": {"role": "assistant", "content": "Cache it in Awake."}}).encode()
+            body = json.dumps({"message": {"role": "assistant", "content": "<think>Is it hot?\n</think>\n\nCache it in Awake."}}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()

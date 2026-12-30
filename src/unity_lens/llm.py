@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 
@@ -43,7 +44,7 @@ def explain(finding: Finding, source: str, model: str | None = None, host: str |
     req = urllib.request.Request(f"{host}/api/chat", body.encode(), {"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            content = json.load(resp)["message"]["content"]
+            content = re.sub(r"<think>.*?</think>", "", json.load(resp)["message"]["content"], flags=re.S).strip()
         return {"model": model, "explanation": content, "finding": finding.to_dict()}
     except (urllib.error.URLError, TimeoutError, KeyError, json.JSONDecodeError) as e:
         return {
